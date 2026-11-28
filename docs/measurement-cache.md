@@ -1,6 +1,6 @@
 # ベンチマークとプロファイルの計算キャッシュ修正案
 
-実装状況：benchmark と tracing に適用済み。sampling は、準備処理をサンプルから除外する方式の検証と実装が残っている。
+実装状況：benchmark、tracing、sampling に適用済み。以下の表の「現在の動作」は修正前の挙動を示す。
 
 ## 測定条件
 
@@ -22,7 +22,7 @@
 
 ### sampling の収集範囲
 
-[sampling_profile.py](../packages/validator/src/validator/sampling_profile.py) はワーカーの準備完了後に Tachyon をアタッチし、終了まで連続収集する。このため、ワーカーのタイマーを区切るだけでは、2回目以降の入力構築や GC も HTML のサンプルに入る。計算バッチ専用のフレームを設け、そのフレームを含むスタックだけを出力対象にする方法を検討する。採用前に、使用中の Tachyon でスタックを選別して HTML を生成できることを確認する。選別できない場合は、バッチごとに収集区間を分けて集約する方式を検証する。`sample_count` には最終出力に含めたサンプル数を記録する。
+[sampling_profile.py](../packages/validator/src/validator/sampling_profile.py) はワーカーのウォームアップ終了後に Tachyon をアタッチし、一時バイナリに連続収集する。再生時に `validator.batch.run_batch` をファイル名と関数名で識別し、そのフレームを含むサンプルだけを HTML に出力する。`sample_count` はこの選別後の件数で、同じスタックを複数回観測した場合はその回数を含む。計算サンプルがゼロの場合は収集失敗として報告する。
 
 ## 結果への記録と検証
 

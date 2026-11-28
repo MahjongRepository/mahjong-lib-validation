@@ -47,7 +47,7 @@ Profiling shows where calculation time is spent.
 - `--method METHOD` is required. Use `tracing` to write `profile.pstats` or
   `sampling` to write an interactive `profile.html`. Sampling requires
   permission for Tachyon to attach to the worker.
-- `--min-seconds SECONDS` sets the minimum sampling duration. Defaults to 3
+- `--min-seconds SECONDS` sets the minimum accumulated calculation time. Defaults to 3
   seconds. Sampling finishes at a batch boundary, so a long batch can
   extend the run beyond this duration. Available only with `sampling`.
 - `--sampling-rate HZ` sets the requested sampling frequency. Defaults to

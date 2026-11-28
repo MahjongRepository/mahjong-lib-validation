@@ -90,9 +90,9 @@ def profile_dataset(  # noqa: PLR0913 -- dataset, selection and collection setti
                 repetitions = 1
         else:
             settings = {
-                "warmup_batches": 2,
-                "reuse_inputs": True,
-                "cache": "preserved_after_worker_warmup",
+                "warmup_batches": 1,
+                "reuse_inputs": False,
+                "cache": "cleared_before_batch",
                 "gc_enabled": gc.isenabled(),
                 "min_seconds": duration,
                 "sampling_rate_hz": rate,

@@ -2,13 +2,18 @@ import json
 import re
 import subprocess
 import sys
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from typing import TYPE_CHECKING
+lazy from profiling.sampling.binary_reader import BinaryReader  # ty: ignore[import-not-found]
+lazy from profiling.sampling.stack_collector import FlamegraphCollector
+
+from validator.batch import run_batch
 
 if TYPE_CHECKING:
+    from _remote_debugging import InterpreterInfo
     from collections.abc import Generator
 
     from validator.models import SamplingResult
@@ -66,26 +71,53 @@ def _check_exit(
 ) -> str:
     code = process.wait(timeout=timeout)
     diagnostic = log.read_text(encoding="utf-8", errors="replace").strip()
-    if code:
+    if code or "Interrupted by user." in diagnostic:
         msg = f"process exited with code {code}: {diagnostic}"
         raise OSError(msg)
     return diagnostic
 
 
-def _sample_count(log: str, output: Path) -> int:
-    match = re.search(
-        r"Flamegraph data: [1-9][0-9]* root functions?, "
-        r"([1-9][0-9]*) total samples?,",
-        log,
-    )
-    if (
-        not match
-        or "Interrupted by user." in log
-        or "sample_batches" not in output.read_text(encoding="utf-8")
-    ):
-        msg = "Tachyon did not save samples from the calculation batch"
+def _export_calculation_samples(recording: Path, output: Path) -> int:
+    code = run_batch.__code__
+
+    class CalculationCollector:
+        aggregating = True
+        sample_count = 0
+
+        def collect(
+            self,
+            stack_frames: list[InterpreterInfo],
+            timestamps_us: list[int] | None = None,
+        ) -> None:
+            # Tachyon attaches to the worker's main thread only.
+            if any(
+                frame[2] == code.co_name and frame[0] == code.co_filename
+                for interpreter in stack_frames
+                for thread in interpreter.threads
+                for frame in thread.frame_info
+            ):
+                flamegraph.collect(stack_frames, timestamps_us)
+                self.sample_count += len(timestamps_us) if timestamps_us else 1
+
+    with BinaryReader(str(recording)) as reader:
+        flamegraph = FlamegraphCollector(
+            reader.get_info()["sample_interval_us"]
+        )
+        collector = CalculationCollector()
+        reader.replay_samples(collector)
+
+    if not collector.sample_count:
+        msg = "Tachyon did not capture samples from the calculation batch"
         raise OSError(msg)
-    return int(match[1])
+
+    with redirect_stdout(sys.stderr):
+        flamegraph.export(str(output))
+
+    if not output.is_file():
+        msg = "Tachyon could not export the calculation flamegraph"
+        raise OSError(msg)
+
+    return collector.sample_count
 
 
 def _start_worker(worker: subprocess.Popen[str]) -> None:
@@ -116,6 +148,7 @@ def collect_sampling(
             )
             worker_log = scratch / "worker.log"
             profiler_log = scratch / "tachyon.log"
+            recording = scratch / "sampling.bin"
             with _process(
                 [*python, "validator.sampling_worker", str(request)],
                 worker_log,
@@ -130,11 +163,11 @@ def collect_sampling(
                     "attach",
                     ready[1],
                     "--realtime-stats",
-                    "--flamegraph",
+                    "--binary",
                     "--sampling-rate",
                     str(rate_hz),
                     "--output",
-                    str(output),
+                    str(recording),
                 ]
                 with _process(command, profiler_log) as profiler:
                     _wait_for_log(
@@ -143,10 +176,12 @@ def collect_sampling(
                     _start_worker(worker)
                     # The worker checks min_seconds at batch boundaries.
                     worker_output = _check_exit(worker, worker_log)
-                    profiler_output = _check_exit(profiler, profiler_log, 30)
+                    _check_exit(profiler, profiler_log, 30)
 
             result: SamplingResult = json.loads(worker_output.splitlines()[-1])
-            result["sample_count"] = _sample_count(profiler_output, output)
+            result["sample_count"] = _export_calculation_samples(
+                recording, output
+            )
             return result
     except (
         OSError,
