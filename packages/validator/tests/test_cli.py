@@ -49,12 +49,32 @@ def test_cli_validates_and_reports_partial_coverage(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    dataset = save_dataset(tmp_path / "corpus", [load_case()])
+    case = load_case()
+    dataset = save_dataset(tmp_path / "corpus", [case])
     output = tmp_path / "results" / "scoring" / "validation"
-    code = main(["validate", str(dataset), "--output", str(output)])
+    code = main(
+        [
+            "validate",
+            str(dataset),
+            "--output",
+            str(output),
+            "--player-count",
+            str(case["player_count"]),
+            "--case-id",
+            case["case_id"],
+            "--case-id",
+            "未選択",
+        ]
+    )
     assert code == 0
-    assert (output / "summary.json").is_file()
-    report = json.loads(capsys.readouterr().out)
+    stdout = capsys.readouterr().out
+    report = json.loads((output / "summary.json").read_bytes())
+    assert stdout == json.dumps(report, ensure_ascii=False) + "\n"
+    assert report["selection"] == {
+        "player_count": case["player_count"],
+        "case_ids": [case["case_id"], "未選択"],
+        "limit": None,
+    }
     assert report["counts"]["passed"] == 1
     assert report["field_counts"]["event_score_deltas"] == {"unsupported": 1}
 

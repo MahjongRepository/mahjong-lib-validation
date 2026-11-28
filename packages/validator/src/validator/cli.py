@@ -2,6 +2,7 @@ import argparse
 import json
 import sys
 from importlib.metadata import version
+from typing import TYPE_CHECKING
 lazy from collections.abc import Sequence
 
 from validator import (
@@ -10,6 +11,13 @@ from validator import (
     profile_dataset,
     validate_dataset,
 )
+
+if TYPE_CHECKING:
+    from validator.models import (
+        BenchmarkSummary,
+        ProfileSummary,
+        ValidationSummary,
+    )
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -63,50 +71,47 @@ def _add_dataset_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--case-id", action="append", default=[])
 
 
-def _run_validate(args: argparse.Namespace) -> int:
-    summary = validate_dataset(
-        args.dataset,
-        args.output,
-        selection=Selection(
-            args.player_count, tuple(args.case_id), args.limit
-        ),
-    )
-    sys.stdout.write(json.dumps(summary, ensure_ascii=False) + "\n")
-    return summary["exit_code"]
+def _run_validate(
+    args: argparse.Namespace, selection: Selection
+) -> ValidationSummary:
+    return validate_dataset(args.dataset, args.output, selection=selection)
 
 
-def _run_benchmark(args: argparse.Namespace) -> int:
-    summary = benchmark_dataset(
+def _run_benchmark(
+    args: argparse.Namespace, selection: Selection
+) -> BenchmarkSummary:
+    return benchmark_dataset(
         args.dataset,
         args.output,
-        selection=Selection(
-            args.player_count, tuple(args.case_id), args.limit
-        ),
+        selection=selection,
         samples=args.samples,
     )
-    sys.stdout.write(json.dumps(summary, ensure_ascii=False) + "\n")
-    return summary["exit_code"]
 
 
-def _run_profile(args: argparse.Namespace) -> int:
-    summary = profile_dataset(
+def _run_profile(
+    args: argparse.Namespace, selection: Selection
+) -> ProfileSummary:
+    return profile_dataset(
         args.dataset,
         args.output,
-        selection=Selection(
-            args.player_count, tuple(args.case_id), args.limit
-        ),
+        selection=selection,
         method=args.method,
         min_seconds=args.min_seconds,
         sampling_rate_hz=args.sampling_rate,
     )
-    sys.stdout.write(json.dumps(summary, ensure_ascii=False) + "\n")
-    return summary["exit_code"]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     try:
-        return args.handler(args)
+        selection = Selection(
+            player_count=args.player_count,
+            case_ids=tuple(args.case_id),
+            limit=args.limit,
+        )
+        summary = args.handler(args, selection)
+        sys.stdout.write(json.dumps(summary, ensure_ascii=False) + "\n")
+        return summary["exit_code"]
     except (ValueError, OSError) as e:
         sys.stderr.write(f"{e}\n")
         return 2
