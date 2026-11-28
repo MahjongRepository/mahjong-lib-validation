@@ -27,12 +27,14 @@ def _run() -> BenchmarkSample:
     case_type = read_manifest(manifest)["case_type"]
     scan = SelectionScan(selection, case_type)
     selected = list(scan.select(read_dataset(dataset)))
-    if (
-        manifest_sha256 != request["manifest_sha256"]
-        or case_type != request["case_type"]
-        or scan.selection_sha256 != request["selection_sha256"]
-    ):
-        msg = "benchmark worker selected a different dataset or case sequence"
+    if manifest_sha256 != request["manifest_sha256"]:
+        msg = "benchmark worker manifest_sha256 mismatch"
+        raise ValueError(msg)
+    if case_type != request["case_type"]:
+        msg = "benchmark worker case_type mismatch"
+        raise ValueError(msg)
+    if scan.selection_sha256 != request["selection_sha256"]:
+        msg = "benchmark worker selection_sha256 mismatch"
         raise ValueError(msg)
 
     run_batch(prepare_calls(selected))

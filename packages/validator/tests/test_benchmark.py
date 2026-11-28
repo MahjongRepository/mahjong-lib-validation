@@ -1,7 +1,10 @@
 import json
+import sys
+from io import StringIO
 from typing import TYPE_CHECKING
 
-from validator import Selection, benchmark_dataset
+import pytest
+from validator import Selection, benchmark, benchmark_dataset
 from validator.batch import measure_batch
 from validator.cli import main
 
@@ -9,8 +12,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    import pytest
     from corpus.models import ScoringCase
+    from validator.models import ValidationSummary
 
 
 def test_empty_selection_stops_before_worker(
@@ -77,6 +80,58 @@ def test_benchmark_saves_samples_from_workers(
     assert summary["statistics"] is not None
     assert summary["statistics"]["median_ns"] == sum(elapsed) / 2
     assert summary["preflight"]["selected_count"] == 1
+
+
+@pytest.mark.parametrize(
+    "field", ["manifest_sha256", "case_type", "selection_sha256"]
+)
+def test_benchmark_reports_worker_mismatch(
+    load_case: Callable[..., ScoringCase],
+    save_dataset: Callable[[Path, list[ScoringCase]], Path],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field: str,
+) -> None:
+    dataset = save_dataset(tmp_path / "corpus", [load_case()])
+    output = tmp_path / "result"
+    collect = benchmark.collect_validation_results
+    stderr = StringIO()
+
+    def mismatched_preflight(
+        dataset: str | Path, staging: Path, selection: Selection
+    ) -> ValidationSummary:
+        summary = collect(dataset, staging, selection)
+        if field == "manifest_sha256":
+            summary["corpus"]["manifest_sha256"] = "0" * 64
+        elif field == "case_type":
+            summary["case_type"] = "agari"
+        else:
+            summary["selection_sha256"] = "0" * 64
+        return summary
+
+    monkeypatch.setattr(
+        benchmark, "collect_validation_results", mismatched_preflight
+    )
+    monkeypatch.setattr(sys, "stderr", stderr)
+    assert (
+        main(
+            [
+                "benchmark",
+                str(dataset),
+                "--output",
+                str(output),
+                "--limit",
+                "1",
+                "--samples",
+                "1",
+            ]
+        )
+        == 2
+    )
+    assert (
+        f"ValueError: benchmark worker {field} mismatch" in stderr.getvalue()
+    )
+    assert not output.exists()
 
 
 def test_measurement_encloses_all_calls_in_order(
