@@ -77,7 +77,7 @@ def test_empty_selection_publishes_only_preflight_diagnostics(
         assert summary["settings"] == {
             "warmup_batches": 0,
             "reuse_inputs": False,
-            "cache": "preserved_after_preflight",
+            "cache": "cleared_before_batch",
             "gc_enabled": gc.isenabled(),
         }
     else:
@@ -127,7 +127,9 @@ def test_tracing_collects_only_the_prepared_scoring_batch(
     stats = Stats(str(output / "profile.pstats"))
     functions = stats.get_stats_profile().func_profiles
     assert functions["estimate_hand_value"].ncalls == "1"
+    assert "_divide_hand_impl" in functions
     assert not {
+        "prepare_cold_batch",
         "read_dataset",
         "prepare_hand",
         "prepare_scoring_case",

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 lazy from profiling.tracing import Profile
 
 from validator.batch import run_batch
-from validator.preparation import prepare_calls
+from validator.preparation import prepare_cold_batch
 from validator.reporting import result_directory
 from validator.sampling_profile import collect_sampling
 from validator.validation import collect_validation_results
@@ -78,11 +78,11 @@ def profile_dataset(  # noqa: PLR0913 -- dataset, selection and collection setti
             settings = {
                 "warmup_batches": 0,
                 "reuse_inputs": False,
-                "cache": "preserved_after_preflight",
+                "cache": "cleared_before_batch",
                 "gc_enabled": gc.isenabled(),
             }
             if not exit_code:
-                calls = prepare_calls(selected)
+                calls = prepare_cold_batch(selected)
                 settings["gc_enabled"] = gc.isenabled()
                 elapsed_ns = _collect_tracing(
                     calls, staging / "profile.pstats"

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from corpus import file_sha256, read_dataset, read_manifest
 
 from validator.batch import measure_batch, run_batch
-from validator.preparation import prepare_calls
+from validator.preparation import prepare_cold_batch
 from validator.selection import Selection, SelectionScan
 
 if TYPE_CHECKING:
@@ -37,8 +37,8 @@ def _run() -> BenchmarkSample:
         msg = "benchmark worker selection_sha256 mismatch"
         raise ValueError(msg)
 
-    run_batch(prepare_calls(selected))
-    return measure_batch(prepare_calls(selected))
+    run_batch(prepare_cold_batch(selected))
+    return measure_batch(prepare_cold_batch(selected))
 
 
 if __name__ == "__main__":

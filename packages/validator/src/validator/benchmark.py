@@ -99,7 +99,7 @@ def benchmark_dataset(
                 "samples": samples,
                 "warmup_batches": 1,
                 "regenerate_inputs": True,
-                "cache": "preserved_after_warmup",
+                "cache": "cleared_before_batch",
                 "gc_enabled": True,
             },
             "sample_count": len(timings),

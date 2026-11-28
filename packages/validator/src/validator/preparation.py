@@ -1,4 +1,7 @@
+import gc
 from typing import TYPE_CHECKING, assert_never
+
+from mahjong.hand_calculating.divider import HandDivider
 
 from validator.adapter import (
     prepare_agari_call,
@@ -25,4 +28,12 @@ def prepare_calls(selected: list[SelectedCase]) -> list[PreparedCall]:
             case _ as case_type:
                 assert_never(case_type)
         calls.append((position, case["case_id"], calculate))
+    return calls
+
+
+def prepare_cold_batch(selected: list[SelectedCase]) -> list[PreparedCall]:
+    # mahjong exposes the cache only on the decorated divider method.
+    HandDivider._divide_hand_impl.cache_clear()  # noqa: SLF001
+    calls = prepare_calls(selected)
+    gc.collect()
     return calls

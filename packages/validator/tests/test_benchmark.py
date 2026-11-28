@@ -75,6 +75,7 @@ def test_benchmark_saves_samples_from_workers(
     )
     assert summary["exit_code"] == 0
     assert summary["sample_count"] == 2
+    assert summary["settings"]["cache"] == "cleared_before_batch"
     timings = json.loads((output / "timings.json").read_text(encoding="utf-8"))
     elapsed = [sample["elapsed_ns"] for sample in timings["samples"]]
     assert summary["statistics"] is not None
