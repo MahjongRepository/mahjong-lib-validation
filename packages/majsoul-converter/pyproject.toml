@@ -1,6 +1,6 @@
 [project]
 name = "majsoul-converter"
-version = "0.1.0"
+version = "0.2.0"
 description = "Convert Mahjong Soul replay records to validation corpora."
 authors = [
     { name = "Apricot S." },
@@ -19,7 +19,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "mahjong-corpus>=0.1.0,<0.2",
+    "mahjong-corpus>=0.2.0,<0.3",
     "protobuf>=7.35.1",
 ]
 

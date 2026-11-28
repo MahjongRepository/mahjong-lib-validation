@@ -1,6 +1,6 @@
 [project]
 name = "mahjong-corpus"
-version = "0.1.0"
+version = "0.2.0"
 description = "Shared corpus models and I/O for mahjong library validation."
 authors = [
     { name = "Apricot S." },
