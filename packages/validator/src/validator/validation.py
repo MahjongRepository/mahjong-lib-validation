@@ -135,7 +135,8 @@ def _validate_value[T: (AgariCase, ShantenCase)](
     prepare: Callable[[T], Callable[[], bool | int]],
 ) -> CaseResult:
     try:
-        actual = prepare(case)()
+        calculate = prepare(case)
+        actual = calculate()
     except Exception as e:  # noqa: BLE001 -- isolate target library failures
         return {
             "case_id": case["case_id"],

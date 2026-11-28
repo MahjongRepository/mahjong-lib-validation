@@ -21,4 +21,4 @@ validator の実装には `noqa: C901` がない。レビューの単位は、�
 
 ### スタイル提案
 
-- [ ] **和了・向聴の検証で、計算の準備と実行を読み分けやすくする。** `_validate_value` の `actual = prepare(case)()` は、末尾の括弧が対象ライブラリの呼び出しを表す。同じ `try` 内で `calculate = prepare(case)` と `actual = calculate()` の 2 文にすると、準備と実行の順序が見える。両段階の例外を同じケースの `error` として記録する挙動は保てる。[値の検証](../../packages/validator/src/validator/validation.py#L138)
+- [x] **和了・向聴の検証で、計算の準備と実行を読み分けやすくする。** `_validate_value` の `actual = prepare(case)()` は、末尾の括弧が対象ライブラリの呼び出しを表す。同じ `try` 内で `calculate = prepare(case)` と `actual = calculate()` の 2 文にすると、準備と実行の順序が見える。両段階の例外を同じケースの `error` として記録する挙動は保てる。[値の検証](../../packages/validator/src/validator/validation.py#L138)
