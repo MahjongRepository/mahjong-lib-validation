@@ -58,3 +58,10 @@ The corpus and diagnostics retain records extracted from the logs and the reason
 Benchmarking saves raw timing measurements for batches of calculations in `timings.json`.
 Tracing produces `profile.pstats`, and sampling uses Tachyon to produce `profile.html`.
 The measured interval excludes corpus loading and pre-validation.
+For benchmark and both profile methods, `settings.cache` is `cleared_before_batch`.
+Before each batch, including warmup, the validator clears the
+hand divider cache, builds fresh inputs, and runs garbage collection outside
+the measured interval. Cases within a batch share the cache.
+Sampling accumulates calculation time across batches to reach `--min-seconds`.
+Only samples with the calculation's `validator.batch.run_batch` frame in the
+worker stack contribute to the flamegraph and the reported `sample_count`.

@@ -2,8 +2,15 @@ import gc
 import json
 import subprocess
 import sys
+from _remote_debugging import (
+    FrameInfo,
+    InterpreterInfo,
+    LocationInfo,
+    ThreadInfo,
+)
 from contextlib import contextmanager
 from pathlib import Path
+from profiling.sampling.binary_collector import BinaryCollector  # ty: ignore[import-not-found]
 from profiling.tracing import Profile
 from pstats import Stats
 from typing import TYPE_CHECKING
@@ -11,6 +18,7 @@ from unittest.mock import Mock
 
 import pytest
 from validator import sampling_profile, sampling_worker
+from validator.batch import run_batch
 from validator.cli import main
 
 if TYPE_CHECKING:
@@ -77,15 +85,15 @@ def test_empty_selection_publishes_only_preflight_diagnostics(
         assert summary["settings"] == {
             "warmup_batches": 0,
             "reuse_inputs": False,
-            "cache": "preserved_after_preflight",
+            "cache": "cleared_before_batch",
             "gc_enabled": gc.isenabled(),
         }
     else:
         assert summary["sample_count"] == 0
         assert summary["settings"] == {
-            "warmup_batches": 2,
-            "reuse_inputs": True,
-            "cache": "preserved_after_worker_warmup",
+            "warmup_batches": 1,
+            "reuse_inputs": False,
+            "cache": "cleared_before_batch",
             "gc_enabled": gc.isenabled(),
             "min_seconds": 3.0,
             "sampling_rate_hz": 1000,
@@ -127,7 +135,9 @@ def test_tracing_collects_only_the_prepared_scoring_batch(
     stats = Stats(str(output / "profile.pstats"))
     functions = stats.get_stats_profile().func_profiles
     assert functions["estimate_hand_value"].ncalls == "1"
+    assert "_divide_hand_impl" in functions
     assert not {
+        "prepare_cold_batch",
         "read_dataset",
         "prepare_hand",
         "prepare_scoring_case",
@@ -201,9 +211,9 @@ def test_sampling_publishes_html_and_worker_results(
     assert summary["case_count"] == 1
     assert summary["repetitions"] == summary["processed_count"] == 2
     assert summary["settings"] == {
-        "warmup_batches": 2,
-        "reuse_inputs": True,
-        "cache": "preserved_after_worker_warmup",
+        "warmup_batches": 1,
+        "reuse_inputs": False,
+        "cache": "cleared_before_batch",
         "gc_enabled": worker_gc_enabled,
         "min_seconds": 0.5,
         "sampling_rate_hz": 1200,
@@ -251,6 +261,11 @@ def test_sampling_waits_for_a_batch_longer_than_attach_timeout(
         now_ns += 35_000_000_000
 
     monkeypatch.setattr(sampling_worker, "perf_counter_ns", lambda: now_ns)
+    monkeypatch.setattr(
+        sampling_worker,
+        "prepare_cold_batch",
+        lambda _: [(1, "case", long_calculation)],
+    )
 
     @contextmanager
     def spawn(
@@ -265,7 +280,7 @@ def test_sampling_waits_for_a_batch_longer_than_attach_timeout(
             def wait(timeout: float | None = None) -> int:
                 process.stdin.write.assert_called_once_with("start\n")
                 repetitions, elapsed_ns = sampling_worker.sample_batches(
-                    [(1, "case", long_calculation)], 3.0
+                    [], 3.0
                 )
                 if (
                     timeout is not None
@@ -290,7 +305,15 @@ def test_sampling_waits_for_a_batch_longer_than_attach_timeout(
                 "N=1\nFlamegraph data: 1 root function, 1 total sample,\n",
                 encoding="utf-8",
             )
-            Path(command[-1]).write_text("sample_batches", encoding="utf-8")
+            writer = BinaryCollector(command[-1], 1000)
+            code = run_batch.__code__
+            for name in ("prepare_cold_batch", code.co_name, code.co_name):
+                location = LocationInfo((1, 1, 0, 0))
+                frame = FrameInfo((code.co_filename, location, name, None))
+                root = FrameInfo((__file__, location, "worker", None))
+                thread = ThreadInfo((1, 0, [frame, root]))
+                writer.collect([InterpreterInfo((0, [thread]))])
+            writer.export()
             process.wait.return_value = 0
         yield process
 
@@ -316,8 +339,10 @@ def test_sampling_waits_for_a_batch_longer_than_attach_timeout(
     assert summary["complete"] is True
     assert summary["repetitions"] == 1
     assert summary["elapsed_ns"] == 35_000_000_000
-    assert summary["sample_count"] == 1
-    assert (output / "profile.html").is_file()
+    assert summary["sample_count"] == 2
+    html = (output / "profile.html").read_text(encoding="utf-8")
+    assert "run_batch" in html
+    assert "prepare_cold_batch" not in html
 
 
 def test_sampling_attach_failure_does_not_publish(

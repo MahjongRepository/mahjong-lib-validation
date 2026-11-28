@@ -1,55 +1,36 @@
-from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-import pytest
-from validator.preparation import prepare_calls
-from validator.sampling_worker import sample_batches, warm_and_check_inputs
+from mahjong.hand_calculating.divider import HandDivider
+from validator import sampling_worker
+from validator.batch import run_batch
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    import pytest
     from corpus.models import ScoringCase
     from validator.batch import PreparedCall
+    from validator.selection import SelectedCase
 
 
-@pytest.mark.parametrize(
-    "fixture",
-    [
-        "tenhou-scoring",
-        "tenhou-kokushi",
-        "synthetic-sanma-tsumo",
-        "synthetic-ankan",
-    ],
-)
-def test_warmed_inputs_are_stable(
-    fixture: str, load_case: Callable[..., ScoringCase]
+def test_sampling_starts_each_batch_cold_and_times_only_calculation(
+    monkeypatch: pytest.MonkeyPatch, load_case: Callable[..., ScoringCase]
 ) -> None:
-    calls = prepare_calls([(1, load_case(fixture))])
-    warm_and_check_inputs(calls)
-
-
-@dataclass
-class ChangingInput:
-    count: int = 0
-
-    def __call__(self) -> None:
-        self.count += 1
-
-
-def test_unstable_inputs_cannot_be_reused() -> None:
-    with pytest.raises(ValueError, match="prepared input changed at case 2"):
-        warm_and_check_inputs([(2, "unstable", ChangingInput())])
-
-
-def test_sampling_stops_at_the_end_of_a_batch(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    times = iter([0, 600_000_000, 1_200_000_000])
+    times = iter([0, 600_000_000, 10_000_000_000, 10_600_000_000])
     monkeypatch.setattr(
-        "validator.sampling_worker.perf_counter_ns", lambda: next(times)
+        sampling_worker, "perf_counter_ns", lambda: next(times)
     )
-    first = ChangingInput()
-    second = ChangingInput()
-    calls: list[PreparedCall] = [(1, "first", first), (2, "second", second)]
-    assert sample_batches(calls, 1.0) == (2, 1_200_000_000)
-    assert first.count == second.count == 2
+    batches = []
+    divider = HandDivider._divide_hand_impl  # noqa: SLF001
+
+    def check_batch(calls: list[PreparedCall]) -> None:
+        assert divider.cache_info().currsize == 0
+        run_batch(calls)
+        assert divider.cache_info().hits > 0
+        batches.append(calls)
+
+    monkeypatch.setattr(sampling_worker, "run_batch", check_batch)
+    case = load_case()
+    selected: list[SelectedCase] = [(1, case), (2, case)]
+    assert sampling_worker.sample_batches(selected, 1.0) == (2, 1_200_000_000)
+    assert batches[0][0][2] is not batches[1][0][2]
