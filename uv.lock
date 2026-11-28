@@ -62,12 +62,12 @@ wheels = [
 
 [[package]]
 name = "mahjong-corpus"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "packages/corpus" }
 
 [[package]]
 name = "mahjong-validator"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "packages/validator" }
 dependencies = [
     { name = "mahjong" },
@@ -82,7 +82,7 @@ requires-dist = [
 
 [[package]]
 name = "majsoul-converter"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "packages/majsoul-converter" }
 dependencies = [
     { name = "mahjong-corpus" },
@@ -197,7 +197,7 @@ wheels = [
 
 [[package]]
 name = "tenhou-converter"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "packages/tenhou-converter" }
 dependencies = [
     { name = "mahjong-corpus" },
