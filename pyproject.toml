@@ -33,7 +33,10 @@ test = [
 [tool.ruff]
 target-version = "py315"
 line-length = 79
-extend-exclude = ["references", "packages/majsoul-converter/src/majsoul_converter/liqi"]
+extend-exclude = [
+    "references",
+    "packages/majsoul-converter/src/majsoul_converter/liqi",
+]
 
 [tool.ruff.lint]
 select = ["ALL"]
