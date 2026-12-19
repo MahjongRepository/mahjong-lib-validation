@@ -49,21 +49,21 @@ case ID の一意性に依存しない。
 
 ### summary.json
 
-| フィールド | 型・意味 |
-| --- | --- |
-| `schema_version` | `"v1"` |
-| `purpose` | `"validate"` |
-| `complete` | `true`。入力の全件検査と選択ケースの処理が完了したこと。不一致ゼロを意味しない |
-| `counts` | `passed` / `mismatch` / `error` / `unsupported` / `skipped` をすべて持つ件数辞書 |
-| `exit_code` | 0 または 1。一件以上が passed で、他状態がゼロの場合だけ 0 |
-| `scanned_count` | corpus の全件検査で読んだ件数 |
-| `selected_count` | 選択して処理した件数。counts の和と一致する |
-| `field_counts` | 比較項目名 → 項目状態 → 件数。発生した状態だけを保存する |
-| `selection` | `player_count`、`case_ids`（JSON 配列）、`limit` |
-| `selection_sha256` | 選択した `[position, case_id]` を順に JSON 化して LF を付けた UTF-8 の SHA-256 |
-| `corpus` | `manifest_sha256`（保存バイト列の SHA-256） |
-| `environment` | 下記の実行環境 |
-| `comparison_policy` | 比較の版・ドラと抜きドラの合算・イベント集約未対応を示す文字列 |
+| フィールド          | 型・意味                                                                         |
+| ------------------- | -------------------------------------------------------------------------------- |
+| `schema_version`    | `"v1"`                                                                           |
+| `purpose`           | `"validate"`                                                                     |
+| `complete`          | `true`。入力の全件検査と選択ケースの処理が完了したこと。不一致ゼロを意味しない   |
+| `counts`            | `passed` / `mismatch` / `error` / `unsupported` / `skipped` をすべて持つ件数辞書 |
+| `exit_code`         | 0 または 1。一件以上が passed で、他状態がゼロの場合だけ 0                       |
+| `scanned_count`     | corpus の全件検査で読んだ件数                                                    |
+| `selected_count`    | 選択して処理した件数。counts の和と一致する                                      |
+| `field_counts`      | 比較項目名 → 項目状態 → 件数。発生した状態だけを保存する                         |
+| `selection`         | `player_count`、`case_ids`（JSON 配列）、`limit`                                 |
+| `selection_sha256`  | 選択した `[position, case_id]` を順に JSON 化して LF を付けた UTF-8 の SHA-256   |
+| `corpus`            | `manifest_sha256`（保存バイト列の SHA-256）                                      |
+| `environment`       | 下記の実行環境                                                                   |
+| `comparison_policy` | 比較の版・ドラと抜きドラの合算・イベント集約未対応を示す文字列                   |
 
 ダイジェストの各行は `json.dumps([position, case_id], ensure_ascii=False)` と
 `"\n"` の連結で生成する。空選択のダイジェストも保存するが、終了コードは 1。
@@ -79,13 +79,13 @@ manifest のハッシュは、manifest に記録された索引のハッシュ�
 
 ### cases.jsonl
 
-| フィールド | 型・意味 |
-| --- | --- |
-| `position` | 元データセットの 1 始まりの位置。絞込後の通し番号ではない |
-| `case_id` | 元ケースの ID |
-| `status` | `passed` / `mismatch` / `error` / `unsupported` / `skipped` |
-| `fields` | 項目名 → 項目結果。計算前のスキップ・未対応や計算エラーでは空辞書 |
-| `reason` | ケース全体のエラー・スキップ・未対応の理由。それ以外では省略 |
+| フィールド | 型・意味                                                          |
+| ---------- | ----------------------------------------------------------------- |
+| `position` | 元データセットの 1 始まりの位置。絞込後の通し番号ではない         |
+| `case_id`  | 元ケースの ID                                                     |
+| `status`   | `passed` / `mismatch` / `error` / `unsupported` / `skipped`       |
+| `fields`   | 項目名 → 項目結果。計算前のスキップ・未対応や計算エラーでは空辞書 |
+| `reason`   | ケース全体のエラー・スキップ・未対応の理由。それ以外では省略      |
 
 計算できたケースの `fields` は `Expected` の全項目を持つ。
 各項目は `status`、`expected`、`actual` を持ち、除外等には `reason` も持つ。

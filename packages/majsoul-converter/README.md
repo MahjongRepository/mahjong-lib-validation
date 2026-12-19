@@ -14,13 +14,13 @@ three-player Mahjong Soul ranked matches.
 uv run majsoul-converter logs/majsoul --target shanten-tenpai --output corpora/majsoul-shanten
 ```
 
-| Target | Hand | Expected result |
-| --- | --- | --- |
-| `scoring` (default) | Winning hand | Scoring values from the win record |
-| `agari-complete` | With the winning tile | `is_agari = true` |
-| `agari-tenpai` | Without the winning tile | `is_agari = false` |
-| `shanten-agari` | With the winning tile | `shanten = -1` |
-| `shanten-tenpai` | Without the winning tile | `shanten = 0` |
+| Target              | Hand                     | Expected result                    |
+| ------------------- | ------------------------ | ---------------------------------- |
+| `scoring` (default) | Winning hand             | Scoring values from the win record |
+| `agari-complete`    | With the winning tile    | `is_agari = true`                  |
+| `agari-tenpai`      | Without the winning tile | `is_agari = false`                 |
+| `shanten-agari`     | With the winning tile    | `shanten = -1`                     |
+| `shanten-tenpai`    | Without the winning tile | `shanten = 0`                      |
 
 ## Output
 
@@ -34,11 +34,11 @@ following files.
 If an individual input fails, the converter continues processing the remaining
 inputs and does not publish the dataset.
 
-| Exit code | Result | stderr |
-| --- | --- | --- |
-| `0` | Success | Conversion summary as JSON |
-| `1` | Conversion or I/O error | Batch diagnostic report as JSON, or a plain-text error for I/O failures before the batch starts |
-| `2` | Command-line argument error | Argument error message |
+| Exit code | Result                      | stderr                                                                                          |
+| --------- | --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `0`       | Success                     | Conversion summary as JSON                                                                      |
+| `1`       | Conversion or I/O error     | Batch diagnostic report as JSON, or a plain-text error for I/O failures before the batch starts |
+| `2`       | Command-line argument error | Argument error message                                                                          |
 
 ## Options
 

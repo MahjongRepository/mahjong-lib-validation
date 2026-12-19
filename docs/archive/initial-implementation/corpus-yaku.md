@@ -18,56 +18,56 @@
 
 ## 名前の対応
 
-| 役 | YakuId |
-| --- | --- |
-| 門前清自摸和 | `menzen_tsumo` |
-| 立直 | `riichi` |
-| 一発 | `ippatsu` |
-| 槍槓 | `chankan` |
-| 嶺上開花 | `rinshan` |
-| 海底摸月 | `haitei` |
-| 河底撈魚 | `houtei` |
-| 平和 | `pinfu` |
-| 断幺九 | `tanyao` |
-| 一盃口 | `iipeikou` |
-| 自風 東・南・西・北 | `jikaze_ton`・`jikaze_nan`・`jikaze_sha`・`jikaze_pei` |
-| 場風 東・南・西・北 | `bakaze_ton`・`bakaze_nan`・`bakaze_sha`・`bakaze_pei` |
-| 役牌 白・發・中 | `yakuhai_haku`・`yakuhai_hatsu`・`yakuhai_chun` |
-| 両立直（ダブル立直） | `double_riichi` |
-| 七対子 | `chiitoitsu` |
-| 混全帯幺九 | `chanta` |
-| 一気通貫 | `ittsuu` |
-| 三色同順 | `sanshoku_doujun` |
-| 三色同刻 | `sanshoku_doukou` |
-| 三槓子 | `sankantsu` |
-| 対々和 | `toitoi` |
-| 三暗刻 | `sanankou` |
-| 小三元 | `shousangen` |
-| 混老頭 | `honroutou` |
-| 二盃口 | `ryanpeikou` |
-| 純全帯幺九 | `junchan` |
-| 混一色 | `honitsu` |
-| 清一色 | `chinitsu` |
-| 人和 | `renhou` |
-| 天和 | `tenhou` |
-| 地和 | `chiihou` |
-| 大三元 | `daisangen` |
-| 四暗刻 | `suuankou` |
-| 字一色 | `tsuuiisou` |
-| 緑一色 | `ryuuiisou` |
-| 清老頭 | `chinroutou` |
-| 九蓮宝燈 | `chuuren_poutou` |
-| 国士無双 | `kokushi_musou` |
-| 小四喜 | `shousuushii` |
-| 四槓子 | `suukantsu` |
-| 四暗刻単騎 | `suuankou_tanki` |
-| 純正九蓮宝燈 | `junsei_chuuren_poutou` |
-| 国士無双13面 | `kokushi_musou_13men` |
-| 大四喜 | `daisuushii` |
-| ドラ | `dora` |
-| 裏ドラ | `ura_dora` |
-| 赤ドラ | `aka_dora` |
-| 抜きドラ | `nuki_dora` |
+| 役                   | YakuId                                                 |
+| -------------------- | ------------------------------------------------------ |
+| 門前清自摸和         | `menzen_tsumo`                                         |
+| 立直                 | `riichi`                                               |
+| 一発                 | `ippatsu`                                              |
+| 槍槓                 | `chankan`                                              |
+| 嶺上開花             | `rinshan`                                              |
+| 海底摸月             | `haitei`                                               |
+| 河底撈魚             | `houtei`                                               |
+| 平和                 | `pinfu`                                                |
+| 断幺九               | `tanyao`                                               |
+| 一盃口               | `iipeikou`                                             |
+| 自風 東・南・西・北  | `jikaze_ton`・`jikaze_nan`・`jikaze_sha`・`jikaze_pei` |
+| 場風 東・南・西・北  | `bakaze_ton`・`bakaze_nan`・`bakaze_sha`・`bakaze_pei` |
+| 役牌 白・發・中      | `yakuhai_haku`・`yakuhai_hatsu`・`yakuhai_chun`        |
+| 両立直（ダブル立直） | `double_riichi`                                        |
+| 七対子               | `chiitoitsu`                                           |
+| 混全帯幺九           | `chanta`                                               |
+| 一気通貫             | `ittsuu`                                               |
+| 三色同順             | `sanshoku_doujun`                                      |
+| 三色同刻             | `sanshoku_doukou`                                      |
+| 三槓子               | `sankantsu`                                            |
+| 対々和               | `toitoi`                                               |
+| 三暗刻               | `sanankou`                                             |
+| 小三元               | `shousangen`                                           |
+| 混老頭               | `honroutou`                                            |
+| 二盃口               | `ryanpeikou`                                           |
+| 純全帯幺九           | `junchan`                                              |
+| 混一色               | `honitsu`                                              |
+| 清一色               | `chinitsu`                                             |
+| 人和                 | `renhou`                                               |
+| 天和                 | `tenhou`                                               |
+| 地和                 | `chiihou`                                              |
+| 大三元               | `daisangen`                                            |
+| 四暗刻               | `suuankou`                                             |
+| 字一色               | `tsuuiisou`                                            |
+| 緑一色               | `ryuuiisou`                                            |
+| 清老頭               | `chinroutou`                                           |
+| 九蓮宝燈             | `chuuren_poutou`                                       |
+| 国士無双             | `kokushi_musou`                                        |
+| 小四喜               | `shousuushii`                                          |
+| 四槓子               | `suukantsu`                                            |
+| 四暗刻単騎           | `suuankou_tanki`                                       |
+| 純正九蓮宝燈         | `junsei_chuuren_poutou`                                |
+| 国士無双13面         | `kokushi_musou_13men`                                  |
+| 大四喜               | `daisuushii`                                           |
+| ドラ                 | `dora`                                                 |
+| 裏ドラ               | `ura_dora`                                             |
+| 赤ドラ               | `aka_dora`                                             |
+| 抜きドラ             | `nuki_dora`                                            |
 
 参照先の 55 種類と、既存の抜きドラを合わせて 56 種類とする。
 特殊形の役満も名前は区別し、倍率は独立した `yakuman_multiplier` に保持する。

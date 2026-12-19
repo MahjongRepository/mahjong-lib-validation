@@ -20,22 +20,22 @@ Git にコミットするドキュメントや examples では牌譜 ID をマ�
 
 ## 識別・場況
 
-| 項目 | 定義 |
-| --- | --- |
-| `schema_version` | `"v1"`。単独で取り出したケースでも版を識別可能にする |
-| `case_type` | `"scoring"`。将来の別ケース種別と区別する |
-| `case_id` | 出典・牌譜 ID・場・局・本場・和了順を結合する |
-| `source.platform` | `"tenhou"` または `"majsoul"` |
-| `source.event_index` | 0 始まり。天鳳は XML ルートの子要素、雀魂は `records` の位置 |
+| 項目                  | 定義                                                          |
+| --------------------- | ------------------------------------------------------------- |
+| `schema_version`      | `"v1"`。単独で取り出したケースでも版を識別可能にする          |
+| `case_type`           | `"scoring"`。将来の別ケース種別と区別する                     |
+| `case_id`             | 出典・牌譜 ID・場・局・本場・和了順を結合する                 |
+| `source.platform`     | `"tenhou"` または `"majsoul"`                                 |
+| `source.event_index`  | 0 始まり。天鳳は XML ルートの子要素、雀魂は `records` の位置  |
 | `source.winner_index` | 和了イベント内の和了者位置。0 始まり。天鳳の単独 `AGARI` は 0 |
-| `ruleset` | `"tenhou-ranked-match"` / `"majsoul-ranked-match"` |
-| `player_count` | ルール名とは別に `3` または `4` を保持 |
-| 席 | 0 始まり。配列も席順。三麻で使える席は 0〜2 |
-| `round.wind` | `"east"` / `"south"` / `"west"` / `"north"` |
-| `round.number` | 1 始まり。東一局は `wind="east", number=1` |
-| `round.honba` | 本場の数。0 始まり |
-| `round.riichi_sticks` | 和了の精算直前に場にある供託の本数。局開始時の本数ではない |
-| `win_number` | 同一局内の和了順。1 始まり、元牌譜の記録順 |
+| `ruleset`             | `"tenhou-ranked-match"` / `"majsoul-ranked-match"`            |
+| `player_count`        | ルール名とは別に `3` または `4` を保持                        |
+| 席                    | 0 始まり。配列も席順。三麻で使える席は 0〜2                   |
+| `round.wind`          | `"east"` / `"south"` / `"west"` / `"north"`                   |
+| `round.number`        | 1 始まり。東一局は `wind="east", number=1`                    |
+| `round.honba`         | 本場の数。0 始まり                                            |
+| `round.riichi_sticks` | 和了の精算直前に場にある供託の本数。局開始時の本数ではない    |
+| `win_number`          | 同一局内の和了順。1 始まり、元牌譜の記録順                    |
 
 `case_id` は `tenhou:<masked-log-id>:east:1:0:1` のようにする。
 末尾の和了順を除く情報で同一局のケースを関連づけられる。
@@ -149,15 +149,15 @@ title 自体に二倍・三倍などを重複して持たせない。
 数え役満は通常役の翻から成立する区分として役満と区別し、
 役満倍率は 0 のまま保持する。
 
-| title | 意味 | 雀魂の `title_id` |
-| --- | --- | --- |
-| `below_mangan` | 満貫未満 | 0 |
-| `mangan` | 満貫 | 1 |
-| `haneman` | 跳満 | 2 |
-| `baiman` | 倍満 | 3 |
-| `sanbaiman` | 三倍満 | 4 |
-| `yakuman` | 役満・複合役満 | 5〜10。倍率は `title_id - 4` |
-| `kazoe_yakuman` | 数え役満 | 11 |
+| title           | 意味           | 雀魂の `title_id`            |
+| --------------- | -------------- | ---------------------------- |
+| `below_mangan`  | 満貫未満       | 0                            |
+| `mangan`        | 満貫           | 1                            |
+| `haneman`       | 跳満           | 2                            |
+| `baiman`        | 倍満           | 3                            |
+| `sanbaiman`     | 三倍満         | 4                            |
+| `yakuman`       | 役満・複合役満 | 5〜10。倍率は `title_id - 4` |
+| `kazoe_yakuman` | 数え役満       | 11                           |
 
 たとえば二倍役満は `title="yakuman", yakuman_multiplier=2` とする。
 未記録で区分を特定できない場合は `title=null` とし、
@@ -183,14 +183,14 @@ corpus は区分を点数や翻から再計算せず、記録と比較条件を�
 点数はすべて点単位とする。今回の例では本場が 0 のため、
 和了記録と点数移動から支払いと供託を分離できる。
 
-| 項目 | 意味 |
-| --- | --- |
-| `base_points` | 本場・供託を除く、和了者への支払総額。基本点ではない |
-| `honba_points` | この和了者に支払われた本場分の総額 |
-| `riichi_stick_points` | この和了者が受け取った供託の総額 |
-| `winner_gain` | 本場・供託を含む、この和了による和了者の収入 |
-| `payments_by_seat` | この和了に対する各席の支払額。支払いを正の数で表す |
-| `event_score_deltas` | 和了イベント全体の席ごとの点数移動。収入が正、支出が負 |
+| 項目                  | 意味                                                   |
+| --------------------- | ------------------------------------------------------ |
+| `base_points`         | 本場・供託を除く、和了者への支払総額。基本点ではない   |
+| `honba_points`        | この和了者に支払われた本場分の総額                     |
+| `riichi_stick_points` | この和了者が受け取った供託の総額                       |
+| `winner_gain`         | 本場・供託を含む、この和了による和了者の収入           |
+| `payments_by_seat`    | この和了に対する各席の支払額。支払いを正の数で表す     |
+| `event_score_deltas`  | 和了イベント全体の席ごとの点数移動。収入が正、支出が負 |
 
 `payments_by_seat` が既知の場合、和了者の席の値は必ず 0 とする。
 責任払いで比較除外にしても、点数の成分が不明で総額を照合できなくても検査する。
