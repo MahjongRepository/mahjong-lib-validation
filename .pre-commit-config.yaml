@@ -1,3 +1,5 @@
+exclude: '^packages/tenhou-converter/tests/fixtures/.*\.xml$'
+
 repos:
   - repo: builtin
     hooks:
