@@ -25,10 +25,10 @@ mahjong-validator profile DATASET --limit N --method sampling --output OUTPUT
 
 ## 方式と反復
 
-| 方式 | 収集方法 | 成果物 |
-| --- | --- | --- |
-| `tracing` | `profiling.tracing` で対象区間を直接囲む。呼出回数と呼出関係を調べる | `profile.pstats` |
-| `sampling` | Tachyon の標準 CLI で対象プロセスのスタックを定期的に取得する。時間分布を調べる | `profile.html` |
+| 方式       | 収集方法                                                                        | 成果物           |
+| ---------- | ------------------------------------------------------------------------------- | ---------------- |
+| `tracing`  | `profiling.tracing` で対象区間を直接囲む。呼出回数と呼出関係を調べる            | `profile.pstats` |
+| `sampling` | Tachyon の標準 CLI で対象プロセスのスタックを定期的に取得する。時間分布を調べる | `profile.html`   |
 
 tracing の既定は一反復とする。短い処理から標本を得る sampling では、
 指定した最短時間に達するまでバッチの完了単位で反復する。

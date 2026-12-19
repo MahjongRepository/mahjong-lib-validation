@@ -6,7 +6,7 @@
 `mahjong` の正確性検証・性能計測・プロファイルの責務と境界を定める。
 scoring の初期検証、benchmark、profile の API・CLI は実装済み。
 シャンテン数計算と和了判定については
-[CLI 拡張の設計](#シャンテン数計算と和了判定の-cli)を参照する。
+[CLI 拡張の設計](#%E3%82%B7%E3%83%A3%E3%83%B3%E3%83%86%E3%83%B3%E6%95%B0%E8%A8%88%E7%AE%97%E3%81%A8%E5%92%8C%E4%BA%86%E5%88%A4%E5%AE%9A%E3%81%AE-cli)を参照する。
 確認結果は [実装記録](validator-implementation.md)、出力と API は
 [初期版の結果形式](validator-results.md) を参照する。
 実装は [テストリスト](validator-implementation.md) から一件ずつ進める。
@@ -35,11 +35,11 @@ worker の互換性を別途設計する。Tachyon で新しい Python から古
 
 ## 対応範囲と段階
 
-| 段階 | 内容 | 完了条件 |
-| --- | --- | --- |
-| 初期実装 | corpus v1 scoring の検証 API・CLI | 四麻・三麻、役・符・翻・役満倍率・点数の比較、比較除外、失敗分類、逐次処理と結果保存を確認する |
-| 性能計測 | benchmark | 計測範囲、事前検証、入力再生成、プロセス分離、無効標本の検出と生の計測値保存を確認する |
-| プロファイル | profile | scoring の計算バッチを tracing / sampling で収集する |
+| 段階         | 内容                              | 完了条件                                                                                       |
+| ------------ | --------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 初期実装     | corpus v1 scoring の検証 API・CLI | 四麻・三麻、役・符・翻・役満倍率・点数の比較、比較除外、失敗分類、逐次処理と結果保存を確認する |
+| 性能計測     | benchmark                         | 計測範囲、事前検証、入力再生成、プロセス分離、無効標本の検出と生の計測値保存を確認する         |
+| プロファイル | profile                           | scoring の計算バッチを tracing / sampling で収集する                                           |
 
 初期実装は `tenhou-ranked-match` の四麻・三麻を対象とする。
 `majsoul-ranked-match` は corpus に保存できるが、mahjong へのルール対応を
@@ -59,11 +59,11 @@ worker の互換性を別途設計する。Tachyon で新しい Python から古
 対象の指定はデータセットに集約し、既存の scoring の呼び出し方を維持する。
 manifest とケースの種別が一致しない場合はコーパス形式のエラーとする。
 
-| `case_type` | 実行対象 | 検証する期待値 |
-| --- | --- | --- |
-| `scoring` | 得点計算 | 役・符・翻・点数など |
-| `shanten` | シャンテン数計算 | 全対象形の最小シャンテン数 |
-| `agari` | 牌姿の和了形判定 | 和了形かどうかの真偽値 |
+| `case_type` | 実行対象         | 検証する期待値             |
+| ----------- | ---------------- | -------------------------- |
+| `scoring`   | 得点計算         | 役・符・翻・点数など       |
+| `shanten`   | シャンテン数計算 | 全対象形の最小シャンテン数 |
+| `agari`     | 牌姿の和了形判定 | 和了形かどうかの真偽値     |
 
 和了判定は牌姿の完成を判定する。役の有無やフリテンなどを含む
 対局上の和了可否は、別の検証対象とする。
@@ -71,9 +71,9 @@ manifest とケースの種別が一致しない場合はコーパス形式の�
 和了判定も同じ `agari` 型を使い、14枚形の正例と13枚形の負例を
 別データセットで扱う。
 期待値とフィールドの契約は
-[corpus の設計](corpus-design.md#和了判定とシャンテン数のケース)、
+[corpus の設計](corpus-design.md#%E5%92%8C%E4%BA%86%E5%88%A4%E5%AE%9A%E3%81%A8%E3%82%B7%E3%83%A3%E3%83%B3%E3%83%86%E3%83%B3%E6%95%B0%E3%81%AE%E3%82%B1%E3%83%BC%E3%82%B9)、
 牌譜からの派生規則は
-[天鳳 converter の設計](tenhou-converter-design.md#和了判定シャンテン数コーパスの生成)
+[天鳳 converter の設計](tenhou-converter-design.md#%E5%92%8C%E4%BA%86%E5%88%A4%E5%AE%9A%E3%82%B7%E3%83%A3%E3%83%B3%E3%83%86%E3%83%B3%E6%95%B0%E3%82%B3%E3%83%BC%E3%83%91%E3%82%B9%E3%81%AE%E7%94%9F%E6%88%90)
 を参照する。
 
 ### 計算 API と入力準備
@@ -106,16 +106,16 @@ mahjong-validator profile data/agari-complete --limit 20000 --method tracing --o
 mahjong-validator profile data/agari-tenpai --limit 20000 --method sampling --min-seconds 3 --output artifacts/agari-tenpai-sampling
 ```
 
-| オプション | 対象 | 契約 |
-| --- | --- | --- |
-| `--output OUTPUT` | 全コマンド | 必須。既存ディレクトリの上書きはエラー |
-| `--player-count {3,4}` | 全コマンド | 人数で絞り込む。省略時は全人数 |
-| `--case-id ID` | 全コマンド | 繰り返し指定できる。省略時は全 ID |
-| `--limit N` | 全コマンド | 絞り込み後の件数上限。正の整数。benchmark と profile では必須 |
-| `--samples K` | benchmark | 正の整数。既定値は 10 |
-| `--method {tracing,sampling}` | profile | 必須 |
-| `--min-seconds SECONDS` | profile の sampling | 反復バッチの最小実行時間。既定値は 3 秒 |
-| `--sampling-rate HZ` | profile の sampling | サンプリング頻度。既定値は 1000 Hz |
+| オプション                    | 対象                | 契約                                                          |
+| ----------------------------- | ------------------- | ------------------------------------------------------------- |
+| `--output OUTPUT`             | 全コマンド          | 必須。既存ディレクトリの上書きはエラー                        |
+| `--player-count {3,4}`        | 全コマンド          | 人数で絞り込む。省略時は全人数                                |
+| `--case-id ID`                | 全コマンド          | 繰り返し指定できる。省略時は全 ID                             |
+| `--limit N`                   | 全コマンド          | 絞り込み後の件数上限。正の整数。benchmark と profile では必須 |
+| `--samples K`                 | benchmark           | 正の整数。既定値は 10                                         |
+| `--method {tracing,sampling}` | profile             | 必須                                                          |
+| `--min-seconds SECONDS`       | profile の sampling | 反復バッチの最小実行時間。既定値は 3 秒                       |
+| `--sampling-rate HZ`          | profile の sampling | サンプリング頻度。既定値は 1000 Hz                            |
 
 選択順は manifest に従い、上限に達した後も全件の整合性を検査する。
 `validate` で `--limit` を省略した場合は、絞り込みに該当する全件を検証する。
@@ -130,11 +130,11 @@ profile は既存の tracing と sampling の方式を使う。コーパスの�
 
 ### 出力と終了コード
 
-| コマンド | 保存する成果物 |
-| --- | --- |
-| `validate` | `summary.json`、`cases.jsonl` |
-| `benchmark` | `summary.json`、`cases.jsonl`、`timings.json` |
-| `profile` | `summary.json`、`cases.jsonl`、方式に応じて `profile.pstats` または `profile.html` |
+| コマンド    | 保存する成果物                                                                     |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `validate`  | `summary.json`、`cases.jsonl`                                                      |
+| `benchmark` | `summary.json`、`cases.jsonl`、`timings.json`                                      |
+| `profile`   | `summary.json`、`cases.jsonl`、方式に応じて `profile.pstats` または `profile.html` |
 
 `summary.json` と標準出力の summary に `case_type` を記録する。
 benchmark と profile の `preflight` にも検証した `case_type` を記録する。
@@ -142,11 +142,11 @@ profile の収集範囲は各種別の計算バッチに固定する。
 ケース診断には全体位置と case ID を残し、新種別ではシャンテン数または和了形の
 期待値と実測値を、既存の項目別比較結果と同じ形式で記録する。
 
-| 終了コード | 意味 |
-| --- | --- |
-| `0` | 検証または計測が成功した |
-| `1` | 検証で不一致、選択ゼロ、未対応、スキップ、計算エラーのいずれかが生じたか、benchmark の標本が計算時の例外で無効になった |
-| `2` | 引数、コーパス形式、I/O、worker の照合、または収集基盤のエラー。未対応の `case_type` も含む |
+| 終了コード | 意味                                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `0`        | 検証または計測が成功した                                                                                               |
+| `1`        | 検証で不一致、選択ゼロ、未対応、スキップ、計算エラーのいずれかが生じたか、benchmark の標本が計算時の例外で無効になった |
+| `2`        | 引数、コーパス形式、I/O、worker の照合、または収集基盤のエラー。未対応の `case_type` も含む                            |
 
 事前検証に失敗した場合はケース診断と失敗の summary を保存する。
 benchmark の `timings.json` は空の標本一覧とし、profile の収集ファイルは
@@ -279,13 +279,13 @@ corpus の不正や出力の書込失敗は実行全体の失敗とする。
 `unsupported` を記録する。最後の三つには理由を持たせる。
 ケース単位の状態は次のとおりとする。
 
-| 状態 | 意味 |
-| --- | --- |
-| passed | 一項目以上を比較し、比較した全項目が一致した |
-| mismatch | 比較した項目の少なくとも一つが不一致 |
-| error | ライブラリのエラー返却・例外、または結果の解釈に失敗した |
-| unsupported | 入力のルール・機能が未対応で計算できない |
-| skipped | 必須入力が不明、または比較できる期待値が一項目もない |
+| 状態        | 意味                                                     |
+| ----------- | -------------------------------------------------------- |
+| passed      | 一項目以上を比較し、比較した全項目が一致した             |
+| mismatch    | 比較した項目の少なくとも一つが不一致                     |
+| error       | ライブラリのエラー返却・例外、または結果の解釈に失敗した |
+| unsupported | 入力のルール・機能が未対応で計算できない                 |
+| skipped     | 必須入力が不明、または比較できる期待値が一項目もない     |
 
 `passed` でも項目の除外・不足・未対応があり得るため、状態と検証範囲を
 別々に報告する。全項目の一致を意味する表現にしない。

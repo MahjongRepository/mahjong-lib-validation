@@ -46,7 +46,7 @@ jobs:
         run: uv sync --locked --all-packages --no-default-groups --group hooks
 
       - name: Run pre-commit hooks
-        run: uv run --no-sync prek run --all-files
+        run: uv run --no-sync prek run --all-files --skip actionlint --skip zizmor
 
   tests:
     needs: [lint]

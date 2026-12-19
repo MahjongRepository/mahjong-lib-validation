@@ -5,11 +5,11 @@
 A dataset consists of `manifest.json`, `files.jsonl`, and JSONL data that can be split into multiple files. The files can be plain text or gzip-compressed.
 Each dataset contains cases of a single type.
 
-| `case_type` | Expected results |
-| --- | --- |
-| `scoring` | Yaku, han, fu, yakuman multipliers, points, and related values |
-| `agari` | Whether the tile configuration forms a winning hand |
-| `shanten` | Minimum shanten across the standard hand, seven pairs, and thirteen orphans |
+| `case_type` | Expected results                                                            |
+| ----------- | --------------------------------------------------------------------------- |
+| `scoring`   | Yaku, han, fu, yakuman multipliers, points, and related values              |
+| `agari`     | Whether the tile configuration forms a winning hand                         |
+| `shanten`   | Minimum shanten across the standard hand, seven pairs, and thirteen orphans |
 
 See the [corpus models](../packages/corpus/src/corpus/models.py) and
 [dataset processing code](../packages/corpus/src/corpus/datasets.py) for types and validation rules.

@@ -5,7 +5,7 @@
 v1 scoring コーパスを、`manifest.json`、`files.jsonl`、分割したケースファイルで管理する。
 ケース単位の仕様は [JSON 例](corpus-json-examples.md) に従う。
 `agari` と `shanten` でも同じ構成を使う。レコードの仕様は
-[和了判定とシャンテン数のケース](corpus-design.md#和了判定とシャンテン数のケース)を参照する。
+[和了判定とシャンテン数のケース](corpus-design.md#%E5%92%8C%E4%BA%86%E5%88%A4%E5%AE%9A%E3%81%A8%E3%82%B7%E3%83%A3%E3%83%B3%E3%83%86%E3%83%B3%E6%95%B0%E3%81%AE%E3%82%B1%E3%83%BC%E3%82%B9)を参照する。
 
 ## manifest の構造
 
@@ -92,14 +92,14 @@ gzip のヘッダーや圧縮の違いもファイルの違いとして検出す
 `corpus.models` に定義し、`Manifest` は `corpus` からも import できる。
 以下の関数はすべて `corpus` から import できる。
 
-| API | 動作 |
-| --- | --- |
-| `parse_manifest(value)` | 型とメタデータの整合性を検査して `Manifest` を返す |
-| `read_manifest(path)` | manifest ファイルを読み、構文・形式の不正にパスを付けて報告する |
-| `write_manifest(path, manifest)` | 検査後、一時ファイルから置換して manifest を保存する |
-| `read_dataset(directory)` | manifest に従ってケースを順に返すジェネレータ |
-| `check_dataset(directory)` | 全ファイル・全ケースを最後まで検査し、成功時に manifest を返す |
-| `write_dataset(directory, cases, *, generator, conversion, cases_per_file=100000, compress=True)` | 新しいディレクトリに分割出力し、manifest を返す |
+| API                                                                                               | 動作                                                            |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `parse_manifest(value)`                                                                           | 型とメタデータの整合性を検査して `Manifest` を返す              |
+| `read_manifest(path)`                                                                             | manifest ファイルを読み、構文・形式の不正にパスを付けて報告する |
+| `write_manifest(path, manifest)`                                                                  | 検査後、一時ファイルから置換して manifest を保存する            |
+| `read_dataset(directory)`                                                                         | manifest に従ってケースを順に返すジェネレータ                   |
+| `check_dataset(directory)`                                                                        | 全ファイル・全ケースを最後まで検査し、成功時に manifest を返す  |
+| `write_dataset(directory, cases, *, generator, conversion, cases_per_file=100000, compress=True)` | 新しいディレクトリに分割出力し、manifest を返す                 |
 
 ```python
 from corpus import check_dataset, read_dataset, write_dataset

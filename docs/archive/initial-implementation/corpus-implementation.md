@@ -61,14 +61,14 @@ manifest、変換器、未決の役対応表や精算規則は今回の対象に
 実行時の牌表記の検査にもこの定義を使用する。
 モデルの型は `corpus.models`、以下の入口は `corpus` から import できる。
 
-| API | 振る舞い |
-| --- | --- |
-| `ScoringCase` | v1 scoring ケースの型。型注釈自体は実行時の検査を行わない |
-| `parse_case(value)` | `case_type` に応じて検査し、`Case` として返す。入力を変更しない |
-| `parse_scoring_case(value)` | scoring 専用の経路で検査し、`ScoringCase` として返す |
+| API                                   | 振る舞い                                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `ScoringCase`                         | v1 scoring ケースの型。型注釈自体は実行時の検査を行わない                                   |
+| `parse_case(value)`                   | `case_type` に応じて検査し、`Case` として返す。入力を変更しない                             |
+| `parse_scoring_case(value)`           | scoring 専用の経路で検査し、`ScoringCase` として返す                                        |
 | `read_cases(path, *, case_type=None)` | UTF-8 の JSONL を順次読み込み、検査した `Case` を返す。種別を指定すると全レコードと照合する |
-| `write_cases(path, cases)` | 各ケースを再検査して JSONL を出力する。成功時に出力先を置換し、書き込み件数を返す |
-| `CorpusError` | 不正なデータを表す `ValueError`。`field`、`message`、`path`、`line` を保持する |
+| `write_cases(path, cases)`            | 各ケースを再検査して JSONL を出力する。成功時に出力先を置換し、書き込み件数を返す           |
+| `CorpusError`                         | 不正なデータを表す `ValueError`。`field`、`message`、`path`、`line` を保持する              |
 
 パスは `str` または `Path` で指定する。末尾が `.gz` なら gzip を使う。
 reader は先読みして全件を検査せず、イテレータを進めた時点で処理する。
@@ -138,15 +138,15 @@ manifest 実装後の Green を確認し、仕様を追加せず内部の責務�
 公開 API の名前・引数・戻り値、JSON の形式、検査順序、
 例外の項目・位置情報は維持する。
 
-| モジュール | 責務 |
-| --- | --- |
-| `_validation.py` | ケースと manifest に共通する型・JSON 値・下限の検査 |
-| `checks.py` | scoring ケース固有の牌・席・期待値の整合性検査 |
-| `_fileio.py` | UTF-8 JSON のデコード、位置付き構文エラー、一時ファイルからの置換 |
-| `case_io.py` | JSONL・gzip の逐次読み書き |
-| `manifests.py` | manifest の整合性検査と一ファイル単位の読み書き |
-| `datasets.py` | manifest に従うファイル処理とデータセットの公開 |
-| `models.py` / `errors.py` | 共通のデータ型と例外 |
+| モジュール                | 責務                                                              |
+| ------------------------- | ----------------------------------------------------------------- |
+| `_validation.py`          | ケースと manifest に共通する型・JSON 値・下限の検査               |
+| `checks.py`               | scoring ケース固有の牌・席・期待値の整合性検査                    |
+| `_fileio.py`              | UTF-8 JSON のデコード、位置付き構文エラー、一時ファイルからの置換 |
+| `case_io.py`              | JSONL・gzip の逐次読み書き                                        |
+| `manifests.py`            | manifest の整合性検査と一ファイル単位の読み書き                   |
+| `datasets.py`             | manifest に従うファイル処理とデータセットの公開                   |
+| `models.py` / `errors.py` | 共通のデータ型と例外                                              |
 
 共通の検査を `checks.py` から分離し、manifest や dataset が
 scoring 固有の検査モジュールの private 関数に依存する構成を解消した。
