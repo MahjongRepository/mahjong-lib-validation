@@ -19,7 +19,7 @@ hooks = [
     { include-group = "typing" },
 ]
 lint = [
-    "ruff>=0.17.6,<0.18",
+    "ruff>=0.17.7,<0.18",
 ]
 typing = [
     "ty>=1.5.0,<2",
