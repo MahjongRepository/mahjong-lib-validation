@@ -14,7 +14,7 @@ dev = [
     { include-group = "hooks" },
 ]
 hooks = [
-    "prek>=0.5.11,<0.6",
+    "prek>=0.6.1,<0.7",
     { include-group = "lint" },
     { include-group = "typing" },
 ]
